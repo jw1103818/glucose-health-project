@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>의생명 아카데미 수험생 건강 지킴이 프로젝트 (혈당 편)</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--blue:#2563eb;--red:#dc2626;--green:#059669;--orange:#ea580c;--purple:#7c3aed}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.55;-webkit-text-size-adjust:100%}
+header{max-width:1180px;margin:auto;padding:24px 18px 12px}h1{margin:0 0 6px;font-size:clamp(1.45rem,3vw,2.25rem);letter-spacing:-.04em}.sub{color:var(--muted);margin:0}.maker{font-weight:800;margin-top:8px}
+.tabs{max-width:1180px;margin:auto;padding:0 18px 12px;display:flex;gap:8px;position:sticky;top:0;background:var(--bg);z-index:10;overflow:auto}.tabs button{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:999px;padding:10px 14px;font-weight:800}.tabs button.active{background:var(--blue);color:white}
+main{max-width:1180px;margin:auto;padding:0 18px 34px}.tab{display:none}.tab.active{display:block}.grid{display:grid;grid-template-columns:360px 1fr;gap:18px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 8px 24px rgba(15,23,42,.08);margin-bottom:16px}
+h2{font-size:1.05rem;margin:0 0 12px}h3{font-size:.95rem;margin:16px 0 8px;border-top:1px solid var(--line);padding-top:12px}
+label{display:flex;justify-content:space-between;font-size:.9rem;color:#374151;margin:10px 0 5px}label span{color:var(--muted);font-size:.78rem}input,select{width:100%;border:1px solid #d1d5db;border-radius:10px;padding:10px;font-size:16px;background:white}
+button{border:0;border-radius:11px;padding:10px 12px;font-weight:800;cursor:pointer}.primary{background:var(--blue);color:white}.secondary{background:#eef2ff;color:#3730a3}.small{background:#f3f4f6;border:1px solid var(--line);color:#374151}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.note{font-size:.84rem;color:var(--muted)}.box{background:#f8fafc;border:1px solid var(--line);border-radius:13px;padding:11px;margin-top:10px;font-size:.84rem;color:#475569}.box ul{margin:7px 0 0 18px;padding:0}
+.snacks{display:grid;gap:8px}.snack{border:1px solid var(--line);border-radius:12px;background:#fbfdff;padding:8px;display:grid;grid-template-columns:.7fr 1.4fr .7fr 36px;gap:8px;align-items:end}.snack input,.snack select{font-size:14px;padding:7px;min-height:36px}.mini{font-size:.72rem;color:var(--muted);margin-bottom:3px}.x{background:#fee2e2;color:#991b1b;padding:8px 0}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metric{border:1px solid var(--line);border-radius:14px;background:#fbfdff;padding:12px}.metric .n{font-size:.78rem;color:var(--muted)}.metric .v{font-size:1.08rem;font-weight:900}
+.chart-card{background:white;border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:16px;overflow:hidden}.ct{font-weight:900;margin:0 0 4px}.cd{color:var(--muted);font-size:.84rem;margin:0 0 8px}.chart-wrap{display:grid;grid-template-columns:1fr 270px;gap:12px}canvas{width:100%;height:340px;display:block}.side{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:12px;font-size:.84rem;color:#475569}.side h4{margin:0 0 6px;color:#1f2937}.side ul{margin:7px 0 0 18px;padding:0}
+.eq{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:12px;overflow:auto}.theory p{color:#374151}.theory li{margin:5px 0}
+@media(max-width:900px){.grid,.chart-wrap{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.card{border-radius:14px}}
+@media(max-width:560px){header,main{padding-left:12px;padding-right:12px}.snack{grid-template-columns:1fr}.metrics{grid-template-columns:1fr}.btns{grid-template-columns:1fr}canvas{height:260px}}
+</style>
+</head>
+<body>
+<header>
+<h1>의생명 아카데미 수험생 건강 지킴이 프로젝트 (혈당 편)</h1>
+<p class="sub">간식 종류, 탄수화물량, 혈당지수(GI), 개인 혈당 반응을 이용해 식후 혈당 농도 변화를 시뮬레이션합니다.</p>
+<div class="maker">제작자: 30125 최준우</div>
+</header>
+<nav class="tabs">
+<button class="active" onclick="tab('main',this)">메인</button>
+<button onclick="tab('detail',this)">상세</button>
+<button onclick="tab('theory',this)">이론</button>
+</nav>
+<main>
+<section id="main" class="tab active">
+<div class="grid">
+<aside class="card">
+<h2>이용자 설정</h2>
+<h3>개인 혈당 반응</h3>
+<label>기준 혈당 <span>mg/dL</span></label><input id="baseline" type="number" value="95" step="1" oninput="schedule()">
+<label>혈당 반응 유형 <span>모델</span></label>
+<select id="type" onchange="preset();schedule()">
+<option value="normal" selected>일반 반응</option>
+<option value="resistant">인슐린 저항성 경향</option>
+<option value="diabetes">당뇨병 경향</option>
+<option value="custom">직접 조절</option>
+</select>
+<label>혈당 민감도 <span>mg/dL per 유효탄수 1g</span></label><input id="impact" type="number" value="1.5" step="0.1" oninput="custom();schedule()">
+<label>혈당 회복 속도 <span>h⁻¹</span></label><input id="clearance" type="number" value="1.15" step="0.05" oninput="custom();schedule()">
+<h3>간식 섭취 일정</h3>
+<p class="note">간식 종류를 고르면 대표 탄수화물량과 GI가 자동 입력됩니다. 실제 제품에 맞게 직접 수정할 수 있습니다.</p>
+<div id="snacks" class="snacks"></div>
+<div class="btns"><button class="small" onclick="addSnack()">간식 추가</button><button class="small" onclick="example()">예시 입력</button></div>
+<div class="btns"><button class="primary" onclick="run()">그래프 계산</button><button class="secondary" onclick="resetAll()">초기화</button></div>
+<div class="box"><b>주의</b><ul><li>이 앱은 교육용입니다. 진단·치료 도구가 아닙니다.</li><li>당뇨병이 있거나 약물을 복용 중이면 실제 혈당 측정값과 의료진 지침을 우선하세요.</li><li>혈당 70 mg/dL 미만은 저혈당으로 볼 수 있어 주의가 필요합니다.</li></ul></div>
+</aside>
+<section>
+<div class="card"><h2>핵심 결과</h2><div id="metrics" class="metrics"></div></div>
+<div class="chart-card"><p class="ct">1. 혈당 농도 그래프</p><p class="cd">얇은 선은 각 간식, 굵은 선은 전체 혈당입니다.</p><div class="chart-wrap"><canvas id="glucose"></canvas><div class="side"><h4>해석</h4><ul><li>70 mg/dL 미만: 저혈당 주의</li><li>70–140 mg/dL: 비교적 안정</li><li>140–180 mg/dL: 식후 상승</li><li>180 mg/dL 이상: 고혈당 주의</li></ul></div></div></div>
+<div class="chart-card"><p class="ct">2. 기준 혈당 대비 상승분</p><p class="cd">간식 섭취 후 혈당이 얼마나 올라가는지 보여줍니다.</p><div class="chart-wrap"><canvas id="rise"></canvas><div class="side"><h4>의미</h4><p>탄수화물량이 많고 GI가 높을수록 상승분이 커집니다. 개인 혈당 민감도가 높아도 상승폭이 커집니다.</p></div></div></div>
+<div class="chart-card"><p class="ct">3. 혈당 구간별 시간</p><p class="cd">시뮬레이션 시간 중 각 혈당 구간에 머문 시간입니다.</p><div class="chart-wrap"><canvas id="zones"></canvas><div class="side"><h4>구간</h4><p>저혈당, 안정, 식후 상승, 고혈당 주의 구간으로 나누어 표시합니다.</p></div></div></div>
+</section>
+</div>
+</section>
+<section id="detail" class="tab">
+<div class="grid">
+<aside class="card">
+<h2>상세 상수</h2>
+<label>시뮬레이션 시간 <span>h</span></label><input id="tEnd" type="number" value="8" step="1" oninput="schedule()">
+<label>GI 흡수 반영 강도 <span>배율</span></label><input id="giScale" type="number" value="1.0" step="0.1" oninput="schedule()">
+<label>저혈당 기준 <span>mg/dL</span></label><input id="low" type="number" value="70" step="5" oninput="schedule()">
+<label>주의 상승 기준 <span>mg/dL</span></label><input id="watch" type="number" value="140" step="5" oninput="schedule()">
+<label>고혈당 기준 <span>mg/dL</span></label><input id="high" type="number" value="180" step="5" oninput="schedule()">
+<div class="box"><b>간식 데이터</b><ul><li>탄수화물량과 GI는 대표 예시값입니다.</li><li>실제 혈당 반응은 제품, 조리법, 운동, 수면, 약물에 따라 달라집니다.</li></ul></div>
+</aside>
+<section>
+<div class="card"><h2>상세 결과</h2><div id="metrics2" class="metrics"></div></div>
+<div class="chart-card"><p class="ct">혈당 농도</p><canvas id="glucose2"></canvas></div>
+<div class="chart-card"><p class="ct">혈당 상승분</p><canvas id="rise2"></canvas></div>
+<div class="chart-card"><p class="ct">혈당 변화 속도</p><canvas id="rate"></canvas></div>
+<div class="chart-card"><p class="ct">혈당 구간별 시간</p><canvas id="zones2"></canvas></div>
+</section>
+</div>
+</section>
+<section id="theory" class="tab">
+<div class="card theory">
+<h2>이론 설명</h2>
+<p>간식을 먹으면 탄수화물이 포도당으로 분해되어 혈액으로 들어갑니다. 혈당은 흡수 때문에 올라가고, 인슐린 작용과 에너지 사용 때문에 시간이 지나며 내려갑니다.</p>
+<h3>1. 혈당 상승 크기</h3>
+<p>이 앱은 탄수화물량과 혈당지수(GI)를 이용해 유효 탄수화물을 계산합니다.</p>
+<div class="eq">유효 탄수화물 = 탄수화물(g) × 섭취량 × GI/100</div>
+<div class="eq">최대 상승 예상값 = 유효 탄수화물 × 개인 혈당 민감도</div>
+<h3>2. 혈당 곡선</h3>
+<p>혈당은 바로 최고점이 되는 것이 아니라 올라갔다가 내려옵니다. 이를 지수함수 차이로 단순화했습니다.</p>
+<div class="eq">response(t) = e^(-k_clear·t) - e^(-k_abs·t)</div>
+<p>GI가 높을수록 흡수 속도 k_abs를 크게 잡고, 혈당 회복이 빠를수록 k_clear를 크게 잡습니다.</p>
+<h3>3. 여러 간식</h3>
+<p>여러 간식을 먹으면 각 간식이 만드는 혈당 상승 곡선을 모두 더합니다.</p>
+<div class="eq">총 혈당 = 기준 혈당 + Σ 각 간식의 혈당 상승 곡선</div>
+<h3>4. 한계</h3>
+<ul><li>실제 혈당은 운동, 수면, 스트레스, 약물, 인슐린, 식사 구성에 따라 달라집니다.</li><li>GI는 평균적인 지표이므로 개인의 실제 혈당 반응과 다를 수 있습니다.</li><li>이 앱은 학습용 시뮬레이터입니다.</li></ul>
+</div>
+</section>
+</main>
+<script>
+const snacks={custom:["직접 입력",20,55],soda:["탄산음료 1캔",39,63],juice:["과일주스 1컵",26,50],banana:["바나나 1개",27,51],apple:["사과 1개",25,36],chocolate:["초콜릿바 1개",30,50],cookie:["초코칩 쿠키 2개",22,55],bread:["흰빵 2조각",28,75],ricecake:["떡 1인분",45,82],chips:["감자칩 1봉",30,56],yogurt:["가당 요거트 1개",20,35],candy:["사탕/젤리 1회",25,80]};
+const colors=["#2563eb","#059669","#dc2626","#7c3aed","#ea580c","#0891b2","#be123c"], total="#111827"; let timer=null;
+function v(id){return Number(document.getElementById(id).value)} function schedule(){clearTimeout(timer);timer=setTimeout(run,120)}
+function tab(id,b){document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));document.getElementById(id).classList.add("active");document.querySelectorAll(".tab-btn").forEach(x=>x.classList.remove("active"));b.classList.add("active");requestAnimationFrame(()=>requestAnimationFrame(run))}
+function preset(){let t=document.getElementById("type").value;if(t==="normal"){impact.value=1.5;clearance.value=1.15}if(t==="resistant"){impact.value=2.0;clearance.value=.8}if(t==="diabetes"){impact.value=2.7;clearance.value=.55}} function custom(){type.value="custom"}
+function addSnack(time=0,key="banana",portion=1){let s=snacks[key], el=document.createElement("div");el.className="snack";el.innerHTML=`<div><div class=mini>시간 h</div><input class=time type=number step=.25 value="${time}" oninput=schedule()></div><div><div class=mini>간식</div><select class=kind onchange="presetSnack(this);schedule()">${Object.keys(snacks).map(k=>`<option value="${k}" ${k===key?"selected":""}>${snacks[k][0]}</option>`).join("")}</select></div><div><div class=mini>섭취량</div><input class=portion type=number step=.25 value="${portion}" oninput=schedule()></div><button class=x onclick="this.parentElement.remove();schedule()">×</button><div><div class=mini>탄수화물 g</div><input class=carb type=number step=1 value="${s[1]}" oninput=schedule()></div><div><div class=mini>GI</div><input class=gi type=number step=1 value="${s[2]}" oninput=schedule()></div><div style="grid-column:span 2"><div class=mini>이름</div><input class=label value="${s[0]}" oninput=schedule()></div>`;document.getElementById("snacks").appendChild(el)}
+function presetSnack(sel){let r=sel.closest(".snack"),s=snacks[sel.value];r.querySelector(".carb").value=s[1];r.querySelector(".gi").value=s[2];r.querySelector(".label").value=s[0]}
+function getSnackList(){return [...document.querySelectorAll(".snack")].map((r,i)=>({time:+r.querySelector(".time").value,carb:+r.querySelector(".carb").value,gi:+r.querySelector(".gi").value,portion:+r.querySelector(".portion").value,label:r.querySelector(".label").value||"간식 "+(i+1)})).filter(x=>isFinite(x.time)&&x.carb>=0&&x.gi>0&&x.portion>0).sort((a,b)=>a.time-b.time)}
+function example(){snacksDiv=document.getElementById("snacks");snacksDiv.innerHTML="";addSnack(0,"bread",1);addSnack(2.5,"banana",1);addSnack(5,"cookie",1);run()} function resetAll(){baseline.value=95;type.value="normal";preset();tEnd.value=8;giScale.value=1;low.value=70;watch.value=140;high.value=180;document.getElementById("snacks").innerHTML="";addSnack(0,"banana",1);run()}
+function xs(n,end){let a=[];for(let i=0;i<n;i++)a.push(end*i/(n-1));return a} function zero(n){return Array(n).fill(0)} function add(a,b){return a.map((x,i)=>x+b[i])}
+function kernel(tau,gi,clear,scale){if(tau<0)return 0;let ka=(.75+2.4*Math.max(.1,Math.min(1,gi/100)))*scale,kc=clear;if(Math.abs(ka-kc)<1e-6){let y=tau*Math.exp(-kc*tau),p=(1/kc)*Math.exp(-1);return y/p}let y=Math.exp(-kc*tau)-Math.exp(-ka*tau),tp=Math.log(ka/kc)/(ka-kc),p=Math.exp(-kc*tp)-Math.exp(-ka*tp);return Math.max(0,y/p)}
+function sim(){let n=innerWidth<700?900:1500,end=v("tEnd"),t=xs(n,end),base=v("baseline"),impact=v("impact"),clear=v("clearance"),scale=v("giScale"),totalRise=zero(n),items=[];for(let [idx,s] of getSnackList().entries()){let eff=s.carb*s.portion*s.gi/100,peak=eff*impact,rise=t.map(x=>peak*kernel(x-s.time,s.gi,clear,scale));totalRise=add(totalRise,rise);items.push({...s,eff,peak,rise})}let glucose=totalRise.map(r=>base+r),rate=zero(n),dt=t[1]-t[0];for(let i=1;i<n;i++)rate[i]=(glucose[i]-glucose[i-1])/dt;return{t,dt,items,totalRise,glucose,rate,base}}
+function maxI(a){let m=0;for(let i=1;i<a.length;i++)if(a[i]>a[m])m=i;return m} function minI(a){let m=0;for(let i=1;i<a.length;i++)if(a[i]<a[m])m=i;return m} function fmt(x,d=1){return isFinite(x)?Number(x).toFixed(d):"n/a"}
+function zones(s){let L=v("low"),W=v("watch"),H=v("high"),z={low:0,stable:0,watch:0,high:0};for(let g of s.glucose){if(g<L)z.low+=s.dt;else if(g<W)z.stable+=s.dt;else if(g<H)z.watch+=s.dt;else z.high+=s.dt}return z}
+function run(){let s=sim(),mi=maxI(s.glucose),ri=maxI(s.totalRise),mini=minI(s.glucose),z=zones(s),carbs=s.items.reduce((a,b)=>a+b.carb*b.portion,0);let rows=[["총 탄수화물",fmt(carbs,0)+" g",s.items.length+"개 항목"],["최고 혈당",fmt(s.glucose[mi])+" mg/dL",fmt(s.t[mi])+" h"],["최대 상승분","+"+fmt(s.totalRise[ri])+" mg/dL",fmt(s.t[ri])+" h"],["최저 혈당",fmt(s.glucose[mini])+" mg/dL",fmt(s.t[mini])+" h"],["180 이상 시간",fmt(z.high)+" h","고혈당 주의"],["140–180 시간",fmt(z.watch)+" h","식후 상승"]];renderMetrics("metrics",rows);renderMetrics("metrics2",rows);let gs=s.items.map((it,i)=>({label:it.label,data:it.rise.map(r=>s.base+r),color:colors[i%colors.length],thin:1}));gs.push({label:"총 혈당",data:s.glucose,color:total,thick:1});let rs=s.items.map((it,i)=>({label:it.label,data:it.rise,color:colors[i%colors.length],thin:1}));rs.push({label:"총 상승분",data:s.totalRise,color:total,thick:1});line("glucose",s.t,gs,"시간(h)","혈당(mg/dL)",1);line("glucose2",s.t,gs,"시간(h)","혈당(mg/dL)",1);line("rise",s.t,rs,"시간(h)","상승분",0);line("rise2",s.t,rs,"시간(h)","상승분",0);line("rate",s.t,[{label:"변화 속도",data:s.rate,color:colors[3],thick:1}],"시간(h)","mg/dL/h",0);bar("zones",[{n:"저혈당",v:z.low},{n:"안정",v:z.stable},{n:"주의",v:z.watch},{n:"고혈당",v:z.high}]);bar("zones2",[{n:"저혈당",v:z.low},{n:"안정",v:z.stable},{n:"주의",v:z.watch},{n:"고혈당",v:z.high}])}
+function renderMetrics(id,rows){let g=document.getElementById(id);g.innerHTML="";for(let r of rows){let d=document.createElement("div");d.className="metric";d.innerHTML=`<div class=n>${r[0]}</div><div class=v>${r[1]}</div><div class=n>${r[2]}</div>`;g.appendChild(d)}}
+function step(range){let raw=range/5,p=Math.pow(10,Math.floor(Math.log10(raw||1))),n=raw/p;return(n<=1?1:n<=2?2:n<=5?5:10)*p}
+function line(id,x,series,xlab,ylab,bands){let c=document.getElementById(id);if(!c)return;let ctx=c.getContext("2d"),r=c.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!r.width)return;c.width=r.width*dpr;c.height=r.height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);let w=r.width,h=r.height,m=w<520?{l:52,r:14,t:20,b:44}:{l:66,r:22,t:22,b:50},pw=w-m.l-m.r,ph=h-m.t-m.b,vals=series.flatMap(s=>s.data),mn=Math.min(...vals, bands?60:0),mx=Math.max(...vals,bands?200:1),st=step(mx-mn);mn=Math.floor(mn/st)*st;mx=Math.ceil(mx/st)*st;let sx=v=>m.l+(v-x[0])/(x[x.length-1]-x[0])*pw,sy=v=>m.t+(mx-v)/(mx-mn)*ph;ctx.clearRect(0,0,w,h);if(bands){band(ctx,m,w,sy,mn,mx,v("watch"),v("high"),"rgba(234,179,8,.10)");band(ctx,m,w,sy,mn,mx,v("high"),mx,"rgba(239,68,68,.08)");band(ctx,m,w,sy,mn,mx,mn,v("low"),"rgba(59,130,246,.08)")}ctx.font="12px system-ui";ctx.strokeStyle="#e5e7eb";ctx.fillStyle="#64748b";for(let y=mn;y<=mx+st*.5;y+=st){let py=sy(y);ctx.beginPath();ctx.moveTo(m.l,py);ctx.lineTo(w-m.r,py);ctx.stroke();ctx.fillText(Math.round(y),8,py+4)}let xsStep=step(x[x.length-1]-x[0]);for(let xx=0;xx<=x[x.length-1]+.1;xx+=xsStep){let px=sx(xx);ctx.beginPath();ctx.moveTo(px,m.t);ctx.lineTo(px,h-m.b);ctx.stroke();ctx.fillText(xx.toFixed(xx%1?1:0),px-8,h-22)}ctx.strokeStyle="#334155";ctx.beginPath();ctx.moveTo(m.l,m.t);ctx.lineTo(m.l,h-m.b);ctx.lineTo(w-m.r,h-m.b);ctx.stroke();ctx.fillStyle="#334155";ctx.fillText(xlab,m.l+pw/2-20,h-7);ctx.save();ctx.translate(15,m.t+ph/2+30);ctx.rotate(-Math.PI/2);ctx.fillText(ylab,0,0);ctx.restore();for(let s of series){ctx.strokeStyle=s.color;ctx.lineWidth=s.thick?3:1.4;ctx.globalAlpha=s.thin?.7:1;ctx.beginPath();for(let i=0;i<x.length;i++){let px=sx(x[i]),py=sy(s.data[i]);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)}ctx.stroke()}ctx.globalAlpha=1;let main=series.find(s=>s.thick)||series[series.length-1],ii=maxI(main.data);point(ctx,sx,sy,x[ii],main.data[ii],"max",main.color,w);legend(ctx,series,m,w)}
+function band(ctx,m,w,sy,mn,mx,a,b,col){let top=sy(Math.min(Math.max(b,mn),mx)),bot=sy(Math.min(Math.max(a,mn),mx));ctx.fillStyle=col;ctx.fillRect(m.l,top,w-m.l-m.r,bot-top)}
+function point(ctx,sx,sy,x,y,label,col,w){let px=sx(x),py=sy(y);ctx.fillStyle=col;ctx.beginPath();ctx.arc(px,py,4,0,Math.PI*2);ctx.fill();let text=innerWidth<520?`${label}: ${y.toFixed(1)}`:`${label} (${x.toFixed(1)}, ${y.toFixed(1)})`;ctx.font="12px system-ui";let tw=ctx.measureText(text).width,tx=px+8,ty=py-10;if(tx+tw>w)tx=px-tw-10;if(ty<18)ty=py+20;ctx.fillStyle="rgba(255,255,255,.92)";ctx.fillRect(tx-4,ty-14,tw+8,18);ctx.strokeStyle="#cbd5e1";ctx.strokeRect(tx-4,ty-14,tw+8,18);ctx.fillStyle="#0f172a";ctx.fillText(text,tx,ty)}
+function legend(ctx,series,m,w){let lx=m.l+4,ly=m.t+4,max=Math.min(series.length,w<520?4:7);ctx.font=w<520?"11px system-ui":"12px system-ui";for(let i=0;i<max;i++){let s=series[i];ctx.fillStyle=s.color;ctx.fillRect(lx,ly+3,18,3);ctx.fillStyle="#1f2937";ctx.fillText((s.label||"").slice(0,28),lx+24,ly+8);ly+=18}}
+function bar(id,data){let c=document.getElementById(id);if(!c)return;let ctx=c.getContext("2d"),r=c.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!r.width)return;c.width=r.width*dpr;c.height=r.height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);let w=r.width,h=r.height,m={l:54,r:16,t:22,b:46},pw=w-m.l-m.r,ph=h-m.t-m.b,max=Math.max(1,...data.map(d=>d.v));ctx.clearRect(0,0,w,h);ctx.font="12px system-ui";for(let i=0;i<=5;i++){let y=m.t+ph-(i/5)*ph;ctx.strokeStyle="#e5e7eb";ctx.beginPath();ctx.moveTo(m.l,y);ctx.lineTo(w-m.r,y);ctx.stroke();ctx.fillStyle="#64748b";ctx.fillText((max*i/5).toFixed(1),8,y+4)}data.forEach((d,i)=>{let bw=pw/data.length*.6,x=m.l+(i+.5)*pw/data.length-bw/2,bh=d.v/max*ph,y=m.t+ph-bh;ctx.fillStyle=colors[i];ctx.fillRect(x,y,bw,bh);ctx.fillStyle="#1f2937";ctx.fillText(d.n,x-4,h-24);ctx.fillText(d.v.toFixed(1)+"h",x,h-8)})}
+addSnack(0,"banana",1);run();addEventListener("resize",schedule);addEventListener("orientationchange",()=>setTimeout(run,250));
+</script>
+</body>
+</html>
